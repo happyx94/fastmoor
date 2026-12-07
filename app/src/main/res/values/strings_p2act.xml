@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phase-2 actions lane strings (accessibility service, widgets). Kept in their own file so lanes don't collide. -->
+<resources>
+    <string name="a11y_description">Lets your Fastmoor macros tap buttons by their text, wait for text to appear and read what is on the screen. Fastmoor uses this only for the screen actions in your macros (Tap text, Read the screen, Wait for text) and keeps nothing except the variable you choose. Android also sends it a signal when the app on screen changes; Fastmoor doesn\'t record it.</string>
+    <string name="widget_small_desc">Runs one macro with a tap.</string>
+    <string name="widget_wide_desc">Runs one macro with a tap and shows its name.</string>
+    <string name="widget_choose">Choose</string>
+    <string name="widget_choose_long">Tap to choose a macro</string>
+    <string name="widget_sub_default">Fastmoor</string>
+</resources>

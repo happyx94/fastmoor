@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget tile: the app icon's teal with soft corners (Android 12+ also clips to the launcher radius). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF0B4F55" />
+    <corners android:radius="22dp" />
+</shape>

@@ -1,0 +1,6 @@
+Fastmoor
+Copyright 2026 Lu Labs contributors
+
+This product includes a Kotlin port of BoringSSL's SPAKE2 (edwards25519) implementation,
+Copyright 2016 The BoringSSL Authors, licensed under the Apache License, Version 2.0.
+See LICENSE-NOTICES.md for details.

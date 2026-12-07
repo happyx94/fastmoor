@@ -1,0 +1,14 @@
+build-manual/
+build-jvm/
+build/
+dist/
+ci/app.apk
+out/
+*.apk
+*.idsig
+*.jks
+*.keystore
+.signing/
+local.properties
+__pycache__/
+*.pyc

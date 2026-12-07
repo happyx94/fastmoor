@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fastmoor's accessibility service: reads window content only when a macro runs tap_text / read_screen / wait_for_text.
+     typeWindowStateChanged is kept only because a service must subscribe to an event type; the handler ignores it
+     (nothing is recorded). canPerformGestures is used only for the "tap where it is" fallback of tap_text. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/a11y_description"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
+    android:canRetrieveWindowContent="true"
+    android:canPerformGestures="true"
+    android:notificationTimeout="200"
+    android:isAccessibilityTool="false"
+    android:settingsActivity="com.lulabs.fastmoor.MainActivity" />

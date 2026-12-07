@@ -1,0 +1,118 @@
+# Fastmoor emulator end-to-end CI. Proves the keeper / self-ADB contract in docs/AUTOMATION.md with measured
+# values on real Android system images. Harness: ci/run_e2e.sh (see ci/README.md). The APK under test is built from
+# source in the "build" job with a throwaway debug key.
+name: emulator-e2e
+
+# Manual dispatch only (each full run is ~4 emulator jobs). Rerun chosen levels: gh workflow run emulator-e2e.yml -f apis='[34,36]'
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      apis:
+        description: "JSON list of API levels to run, e.g. [34,36]"
+        required: false
+        default: "[30, 34, 35, 36]"
+
+concurrency:
+  group: emulator-e2e
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: "17" }
+      - name: Toolchain (Android SDK 34 + build-tools 34.0.0, Kotlin 1.9.22)
+        run: bash tools/ci_toolchain.sh
+      - name: Build APK
+        run: |
+          bash tools/build_manual.sh all
+          cp dist/Fastmoor-*.apk ci/app.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: app-apk, path: ci/app.apk }
+
+  e2e:
+    needs: build
+    name: e2e api${{ matrix.api }}
+    runs-on: ubuntu-latest
+    # Normal jobs take 10–23 min, the worst so far 31 min (api34 stuck after reboot); 45 caps a full run at 180 min.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Android 11 (minSdk; no in-app pairing), 14 (targetSdk), 15, 16. AOSP "default" x86_64 images.
+        api: ${{ fromJSON(inputs.apis || '[30, 34, 35, 36]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: app-apk, path: ci }
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || echo "no /dev/kvm"
+
+      - name: Runner facts
+        id: facts
+        run: |
+          mkdir -p out/api${{ matrix.api }}
+          n=$(nproc); c=$(( n >= 4 ? 4 : 2 ))
+          echo "cores=$c" >> "$GITHUB_OUTPUT"
+          {
+            echo "nproc=$n"
+            echo "emulator_cores=$c"
+            free -m | sed -n '2p' | awk '{print "mem_total_mb="$2}'
+            echo "kvm=$([ -w /dev/kvm ] && echo writable || echo missing)"
+            echo "runner_os=$(lsb_release -ds 2>/dev/null)"
+            echo "apk_sha256=$(sha256sum ci/app.apk | cut -d' ' -f1)"
+            echo "git_sha=${GITHUB_SHA}"
+          } | tee out/api${{ matrix.api }}/runner.txt
+
+      - name: Emulator e2e
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: default
+          arch: x86_64
+          profile: Galaxy Nexus
+          cores: ${{ steps.facts.outputs.cores }}
+          ram-size: 3072M
+          heap-size: 256M
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
+          disable-animations: true
+          emulator-boot-timeout: 900
+          script: bash ci/run_e2e.sh ${{ matrix.api }} out/api${{ matrix.api }}
+
+      - name: Results
+        if: always()
+        run: |
+          f=out/api${{ matrix.api }}/results.tsv
+          if [ -f "$f" ]; then
+            cat "$f"
+            {
+              echo "### Fastmoor e2e — API ${{ matrix.api }}"
+              echo ""
+              echo "| check | result | measured | notes |"
+              echo "|---|---|---|---|"
+              sed -e 's/|/\\|/g' -e 's/\t/ | /g' -e 's/^/| /' -e 's/$/ |/' "$f" | cut -c1-1500
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "no results.tsv"
+          fi
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-api${{ matrix.api }}
+          path: out/api${{ matrix.api }}
+          if-no-files-found: warn
+          retention-days: 14

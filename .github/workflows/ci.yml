@@ -1,0 +1,59 @@
+# Fastmoor CI: build the APK with the manual toolchain (aapt2 -> kotlinc -> d8 -> zipalign -> apksigner, no Gradle)
+# and run the JVM test suites. The APK is signed with a throwaway debug key; no secrets are used here.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: "17" }
+      - name: Toolchain (Android SDK 34 + build-tools 34.0.0, Kotlin 1.9.22)
+        run: bash tools/ci_toolchain.sh
+
+      - name: Build APK (debug-signed)
+        run: VNAME="0.0.0-ci+${GITHUB_SHA::7}" VCODE=1 bash tools/build_manual.sh all
+
+      - name: Pairing / crypto self-test (JVM)
+        run: |
+          bash tools/jvm_test.sh | tee jvm.log
+          grep -E '^RESULT passes=[0-9]+ fails=0$' jvm.log
+          p=$(sed -nE 's/^RESULT passes=([0-9]+).*/\1/p' jvm.log); [ "$p" -ge 27 ] || { echo "expected >= 27 pairing tests, got $p"; exit 1; }
+
+      - name: Engine tests (JVM)
+        run: |
+          bash tools/engine_test.sh | tee engine.log
+          grep -E '^ENGINE TESTS: [0-9]+ passed, 0 failed$' engine.log
+          p=$(sed -nE 's/^ENGINE TESTS: ([0-9]+) passed.*/\1/p' engine.log); [ "$p" -ge 294 ] || { echo "expected >= 294 engine tests, got $p"; exit 1; }
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Fastmoor CI"
+            echo ""
+            echo "- APK: $(ls dist/*.apk 2>/dev/null || echo none) $(sha256sum dist/*.apk 2>/dev/null | cut -c1-16)"
+            echo "- Pairing self-test: $(grep '^RESULT' jvm.log 2>/dev/null || echo 'not run')"
+            echo "- Engine: $(grep '^ENGINE TESTS' engine.log 2>/dev/null || echo 'not run')"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fastmoor-debug-apk
+          path: dist/*.apk
+          retention-days: 7

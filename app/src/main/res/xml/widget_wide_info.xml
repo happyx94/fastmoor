@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2x1 "Fastmoor" widget: runs one macro and shows its name + state. Resizable horizontally. Configuration is
+     optional (an unbound widget opens the picker on tap), so pinned widgets aren't asked twice. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.lulabs.fastmoor.WidgetConfigActivity"
+    android:description="@string/widget_wide_desc"
+    android:initialLayout="@layout/widget_wide"
+    android:minWidth="110dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:previewImage="@mipmap/ic_launcher"
+    android:previewLayout="@layout/widget_wide"
+    android:resizeMode="horizontal"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

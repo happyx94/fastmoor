@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lulabs.fastmoor">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
+    <!-- Do Not Disturb / ringer actions (user- or ADB-granted access) and the WRITE_SETTINGS fallback for System settings. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- Optional: only requested if a macro matches a Wi-Fi network by name (Android hides SSIDs otherwise). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- ACCESS_BACKGROUND_LOCATION: Wi-Fi name (SSID) in the background + geofences need "Allow all the time". Optional. -->
+    <!-- Phase 2 triggers, all optional — a trigger whose permission is missing just never fires. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <!-- Private sideload (not on Play): see every installed package so app / notification pickers and logs show real app
+         names instead of package names for apps without a launcher icon. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- Phase 2 (actions lane): find the installed text-to-speech engine for the speak action. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <application
+        android:usesCleartextTraffic="true"
+        android:label="Fastmoor"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:allowBackup="false"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight"
+        android:directBootAware="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Long-press on an Fastmoor Quick Settings tile opens Fastmoor (an unset tile is unavailable, so a tap does nothing). -->
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+
+        <!-- Launcher shortcuts (trigger "shortcut") land here and run the macro without opening the UI. -->
+        <activity
+            android:name=".ShortcutActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <service
+            android:name=".FastmoorService"
+            android:exported="false"
+            android:directBootAware="true"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Runs the user's automation macros: watches network, boot, settings, power and screen events, re-enables Wireless debugging when Android turns it off, serves the user's local webhook links, and listens for the Bluetooth device, headphone and app-opened triggers the user set up." />
+        </service>
+
+        <service
+            android:name=".PairingService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Short-lived: waits for the Wireless debugging pairing dialog and takes the pairing code from a notification reply." />
+        </service>
+
+        <service
+            android:name=".SafetyJob"
+            android:exported="false"
+            android:directBootAware="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true"
+            android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".NetReceiver"
+            android:exported="false"
+            android:directBootAware="true" />
+
+        <receiver
+            android:name=".AlarmReceiver"
+            android:exported="false"
+            android:directBootAware="true" />
+
+        <receiver
+            android:name=".InternalReceiver"
+            android:exported="false"
+            android:directBootAware="true">
+            <intent-filter>
+                <action android:name="com.lulabs.fastmoor.action.ASK_AGAIN" />
+                <action android:name="com.lulabs.fastmoor.action.PAIR_REPLY" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Automation / agent / CI entry point. Guarded by INSTALL_PACKAGES (signature|privileged, NOT grantable with pm grant):
+             only the adb shell user, root and system can send. WRITE_SECURE_SETTINGS was too weak (pm-grantable to any app). -->
+        <receiver
+            android:name=".AutomationReceiver"
+            android:exported="true"
+            android:directBootAware="true"
+            android:permission="android.permission.INSTALL_PACKAGES">
+            <intent-filter>
+                <action android:name="com.lulabs.fastmoor.action.RUN" />
+                <action android:name="com.lulabs.fastmoor.action.KEEPER_ON" />
+                <action android:name="com.lulabs.fastmoor.action.KEEPER_OFF" />
+                <action android:name="com.lulabs.fastmoor.action.ENSURE" />
+                <action android:name="com.lulabs.fastmoor.action.FIXED_PORT_ON" />
+                <action android:name="com.lulabs.fastmoor.action.FIXED_PORT_OFF" />
+                <action android:name="com.lulabs.fastmoor.action.PAIR" />
+                <action android:name="com.lulabs.fastmoor.action.GRANT_SELF" />
+                <action android:name="com.lulabs.fastmoor.action.STATUS" />
+                <action android:name="com.lulabs.fastmoor.action.AUTH_TIMEOUT" />
+                <action android:name="com.lulabs.fastmoor.action.RESET_NET_BACKOFF" />
+                <action android:name="com.lulabs.fastmoor.action.SHELL_TEST" />
+                <action android:name="com.lulabs.fastmoor.action.IMPORT_MACRO" />
+                <action android:name="com.lulabs.fastmoor.action.DELETE_MACRO" />
+                <action android:name="com.lulabs.fastmoor.action.WEBHOOK_ON" />
+                <action android:name="com.lulabs.fastmoor.action.WEBHOOK_OFF" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ===== Phase 2 (actions lane): Quick Settings tiles, home-screen widgets, accessibility service ===== -->
+        <service
+            android:name=".FastmoorTile1"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_fastmoor"
+            android:label="Fastmoor 1"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+        <service
+            android:name=".FastmoorTile2"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_fastmoor"
+            android:label="Fastmoor 2"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+        <service
+            android:name=".FastmoorTile3"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_fastmoor"
+            android:label="Fastmoor 3"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <receiver
+            android:name=".FastmoorWidgetSmall"
+            android:exported="true"
+            android:label="Fastmoor macro">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_small_info" />
+        </receiver>
+        <receiver
+            android:name=".FastmoorWidgetWide"
+            android:exported="true"
+            android:label="Fastmoor macro (wide)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_wide_info" />
+        </receiver>
+        <activity
+            android:name=".WidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="Choose a macro"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|density">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".FastmoorAccessibilityService"
+            android:exported="true"
+            android:label="Fastmoor"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/fastmoor_accessibility" />
+        </service>
+
+        <!-- ===== Phase 2 (triggers lane): notification listener, NFC, SMS, calls, geofences ===== -->
+        <service
+            android:name=".NotifListener"
+            android:exported="true"
+            android:label="Fastmoor notification trigger"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Enabled by P2Hub only while an enabled macro has an "NFC tag scanned" trigger. Claims sticker-type tags only
+             (tech filter: Ndef, NdefFormatable, MifareUltralight, NfcV) plus NDEF records with the fastmoor: scheme — no
+             catch-all TAG_DISCOVERED and no generic text/plain filter, so bank, ID and transit cards and other apps' tags
+             are left alone. -->
+        <activity
+            android:name=".NfcActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="fastmoor" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.nfc.action.TECH_DISCOVERED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.nfc.action.TECH_DISCOVERED"
+                android:resource="@xml/nfc_tech_filter" />
+        </activity>
+
+        <!-- Enabled by P2Hub only while needed. Only the system (BROADCAST_SMS) can send SMS_RECEIVED. -->
+        <receiver
+            android:name=".SmsReceiver"
+            android:enabled="false"
+            android:exported="true"
+            android:directBootAware="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".PhoneStateReceiver"
+            android:enabled="false"
+            android:exported="true"
+            android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Proximity-alert PendingIntents (explicit) from Geofences. -->
+        <receiver
+            android:name=".GeoReceiver"
+            android:exported="false"
+            android:directBootAware="true" />
+    </application>
+</manifest>

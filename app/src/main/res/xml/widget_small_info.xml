@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1x1 "Fastmoor" widget: runs one macro. Configure activity picks the macro (reconfigurable on long-press;
+     configuration_optional: placement may skip the picker, an unbound widget opens it on tap). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.lulabs.fastmoor.WidgetConfigActivity"
+    android:description="@string/widget_small_desc"
+    android:initialLayout="@layout/widget_small"
+    android:minWidth="40dp"
+    android:minHeight="40dp"
+    android:previewImage="@mipmap/ic_launcher"
+    android:previewLayout="@layout/widget_small"
+    android:resizeMode="none"
+    android:targetCellWidth="1"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

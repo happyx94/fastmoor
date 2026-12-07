@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NfcActivity TECH_DISCOVERED filter: sticker / key-fob tag types only (one tech per tech-list, so any one matches).
+     NfcA / NfcB / NfcF / IsoDep / MifareClassic are left out on purpose: bank, ID and transit cards use them, and a card
+     in a phone-wallet case would otherwise fire "any tag" macros and pull other NFC apps into a chooser. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <tech-list><tech>android.nfc.tech.Ndef</tech></tech-list>
+    <tech-list><tech>android.nfc.tech.NdefFormatable</tech></tech-list>
+    <tech-list><tech>android.nfc.tech.MifareUltralight</tech></tech-list>
+    <tech-list><tech>android.nfc.tech.NfcV</tech></tech-list>
+</resources>
