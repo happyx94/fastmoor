@@ -1,0 +1,19 @@
+Fastmoor builds an ADB client into the app. Pair it once with your phone's own Wireless debugging, and from then on its macros run adb shell commands over an on-device link to the phone's own adbd. No root, no Shizuku, no computer after setup.
+
+<b>Why Fastmoor</b>
+• Pairing without leaving Settings: Fastmoor asks for the 6-digit pairing code in a notification reply. The ADB pairing protocol (SPAKE2 and TLS key export) is implemented in the app.
+• Wireless debugging that stays on: a built-in macro switches it back on after a reboot, a network change, or when Android turns it off. It can also open a fixed port (5555).
+• A full macro engine: WHEN a trigger fires, IF constraints hold, DO steps in order, with if/else, variables and ${var} substitution.
+
+<b>31 triggers</b> including reboot, Wi-Fi and network changes, charger, battery, screen, time, location, app opened, notification, call, SMS, Bluetooth, NFC, Quick Settings tile, widget, shortcut and webhook.
+
+<b>38 actions</b> including Wi-Fi, mobile data, airplane mode and Bluetooth toggles, secure settings, adb shell commands, tap/swipe/type, screen reading, app and intent launching, web requests, notifications, speech, volume, Do Not Disturb, brightness and flashlight.
+
+<b>Also</b>
+• Starter templates; JSON import and export of macros and variables
+• Quick Settings tiles, widgets and shortcuts
+• Optional local webhook with a secret token per macro (off by default)
+• An adb broadcast interface for scripts, CI and AI agents
+• Native Kotlin, no AndroidX, no third-party libraries
+
+Requires Android 11 or newer and Developer options with Wireless debugging. Source code and Apache-2.0 license: https://github.com/happyx94/fastmoor

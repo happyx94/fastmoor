@@ -1,0 +1,1 @@
+Android automation with ADB powers, run from the phone itself. No root.
