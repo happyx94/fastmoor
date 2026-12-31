@@ -39,7 +39,7 @@ jobs:
         run: |
           bash tools/engine_test.sh | tee engine.log
           grep -E '^ENGINE TESTS: [0-9]+ passed, 0 failed$' engine.log
-          p=$(sed -nE 's/^ENGINE TESTS: ([0-9]+) passed.*/\1/p' engine.log); [ "$p" -ge 294 ] || { echo "expected >= 294 engine tests, got $p"; exit 1; }
+          p=$(sed -nE 's/^ENGINE TESTS: ([0-9]+) passed.*/\1/p' engine.log); [ "$p" -ge 297 ] || { echo "expected >= 297 engine tests, got $p"; exit 1; }
 
       - name: Summary
         if: always()

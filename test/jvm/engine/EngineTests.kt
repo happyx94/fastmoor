@@ -119,6 +119,15 @@ private fun time() {
     val sat = ms(2026, 10, 31, 10, 0) // Saturday Oct 31, 2026 10:00 EDT
     check("time.isoDay saturday", TimeLogic.isoDay(sat, ZONE) == 6, "${TimeLogic.isoDay(sat, ZONE)}")
     check("time.minuteOfDay/hhmm/date", TimeLogic.minuteOfDay(sat, ZONE) == 600 && TimeLogic.hhmm(sat, ZONE) == "10:00" && TimeLogic.date(sat, ZONE) == "2026-10-31")
+    // ${time} must stay ASCII when the phone language uses other digits (Java and Android format %d with the locale's digits).
+    val savedLocale = java.util.Locale.getDefault()
+    try {
+        for (tag in listOf("fa-IR-u-nu-arabext", "ar-EG-u-nu-arab", "hi-IN-u-nu-deva")) {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag(tag))
+            val got = TimeLogic.hhmm(sat, ZONE)
+            check("time.hhmm ascii digits in $tag", got == "10:00", got)
+        }
+    } finally { java.util.Locale.setDefault(savedLocale) }
     check("next.same day later", TimeLogic.nextOccurrence(sat, ZONE, 11 * 60, null) == ms(2026, 10, 31, 11, 0))
     check("next.now exactly → tomorrow", TimeLogic.nextOccurrence(sat, ZONE, 10 * 60, null) == ms(2026, 11, 1, 10, 0))
     check("next.weekdays from saturday → monday", TimeLogic.nextOccurrence(sat, ZONE, 8 * 60, "12345") == ms(2026, 11, 2, 8, 0))

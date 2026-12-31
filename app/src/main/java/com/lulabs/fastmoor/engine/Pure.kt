@@ -3,6 +3,7 @@ package com.lulabs.fastmoor.engine
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Locale
 
 /*
  * Pure (android-free) engine logic: variable substitution, time windows and day matching, battery crossing,
@@ -125,7 +126,8 @@ object TimeLogic {
     fun zdt(nowMs: Long, zone: ZoneId): ZonedDateTime = ZonedDateTime.ofInstant(Instant.ofEpochMilli(nowMs), zone)
     fun isoDay(nowMs: Long, zone: ZoneId): Int = zdt(nowMs, zone).dayOfWeek.value
     fun minuteOfDay(nowMs: Long, zone: ZoneId): Int = zdt(nowMs, zone).let { it.hour * 60 + it.minute }
-    fun hhmm(nowMs: Long, zone: ZoneId): String = zdt(nowMs, zone).let { "%02d:%02d".format(it.hour, it.minute) }
+    /** "HH:MM" with ASCII digits in every phone language (`${time}` goes into shell commands, webhooks and compares). */
+    fun hhmm(nowMs: Long, zone: ZoneId): String = zdt(nowMs, zone).let { "%02d:%02d".format(Locale.ROOT, it.hour, it.minute) }
     fun date(nowMs: Long, zone: ZoneId): String = zdt(nowMs, zone).toLocalDate().toString()
 
     /** Next time strictly after [nowMs] at [minuteOfDay] on an allowed day (DST gaps shift forward), or null if no day allowed. */
