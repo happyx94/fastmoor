@@ -1,0 +1,37 @@
+name: Bug report
+description: Something doesn't work the way the docs say it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: "Numbered steps from a fresh start."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "App version"
+      placeholder: e.g. 1.0.1
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: "Android version and device"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error output
+      description: Optional. Paste the full error, with secrets removed.
+      render: text
