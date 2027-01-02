@@ -7,6 +7,8 @@ Notable changes to Fastmoor. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2027-01-02
+
 ### Added
 
 - Fastlane metadata for F-Droid and IzzyOnDroid listings.
@@ -20,5 +22,6 @@ Notable changes to Fastmoor. The format follows
 
 First release.
 
-[Unreleased]: https://github.com/happyx94/fastmoor/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/happyx94/fastmoor/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/happyx94/fastmoor/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/happyx94/fastmoor/releases/tag/v1.0.0

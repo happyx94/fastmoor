@@ -1,0 +1,2 @@
+- ${time} is always written with ASCII digits, even on phones set to a language with its own digits.
+- Fastlane metadata for F-Droid and IzzyOnDroid listings.
